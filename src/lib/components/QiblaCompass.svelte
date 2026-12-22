@@ -3,12 +3,16 @@
 </script>
 
 <div
+  role="img"
+  aria-label="Qibla direction {Math.round(bearing)} degrees"
   class="relative flex items-center justify-center"
   style="width: {size}px; height: {size}px;"
 >
   <!-- Static North Indicator (Compass Rose) -->
-  <div class="absolute inset-0 text-surface-300 dark:text-surface-700">
-    <svg viewBox="0 0 100 100" class="w-full h-full">
+  <div
+    class="absolute inset-0 text-secondary-contrast-500/50 dark:text-surface-400/60"
+  >
+    <svg viewBox="0 0 100 100" class="w-full h-full" aria-hidden="true">
       <circle
         cx="50"
         cy="50"
@@ -64,10 +68,14 @@
 
   <!-- Rotating Qibla Arrow -->
   <div
-    class="absolute inset-0 text-primary-500 transition-transform duration-700 ease-out"
+    class="absolute inset-0 text-primary-500 dark:text-primary-300 transition-transform duration-700 ease-out motion-reduce:transition-none"
     style="transform: rotate({bearing}deg);"
   >
-    <svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-md">
+    <svg
+      viewBox="0 0 100 100"
+      class="w-full h-full drop-shadow-md"
+      aria-hidden="true"
+    >
       <!-- Arrow pointing Up (which will be rotated) -->
       <path d="M50 20 L65 60 L50 50 L35 60 Z" fill="currentColor" />
     </svg>
