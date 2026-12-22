@@ -5,10 +5,7 @@ import { selectedTimes } from '$lib/store/selectedTimes';
 import { timeRemaining } from '$lib/store/timeRemaining';
 import { selectedAlert } from '$lib/store/selectedAlert';
 import { invoke } from '@tauri-apps/api/core';
-import {
-  isPermissionGranted,
-  requestPermission,
-} from '@tauri-apps/plugin-notification';
+import { ensureNotificationPermission } from '$lib/utils/notification';
 import { playSound } from '$lib/sound';
 import { onboardingState } from '$lib/store/onboarding';
 import { gregorianToHijri } from '@tabby_ai/hijri-converter';
@@ -80,18 +77,18 @@ export class PrayerManager {
       dhuhr: `${calculationSettings.state.dhuhrMinutes} min`,
       asr: calculationSettings.state.asrMethod,
       highLats: calculationSettings.state.highLatitudes,
-      maghrib:
-        calculationSettings.state.maghribMode === 'minutes'
-          ? `${calculationSettings.state.maghrib} min`
-          : calculationSettings.state.maghrib,
-      isha:
-        calculationSettings.state.ishaMode === 'minutes'
-          ? `${calculationSettings.state.isha} min`
-          : calculationSettings.state.isha,
     };
 
     if (calculationSettings.state.method === 'custom') {
       adjustments.fajr = calculationSettings.state.fajrAngle;
+      adjustments.maghrib =
+        calculationSettings.state.maghribMode === 'minutes'
+          ? `${calculationSettings.state.maghrib} min`
+          : calculationSettings.state.maghrib;
+      adjustments.isha =
+        calculationSettings.state.ishaMode === 'minutes'
+          ? `${calculationSettings.state.isha} min`
+          : calculationSettings.state.isha;
       adjustments.midnight = calculationSettings.state.midnight;
     }
 
@@ -129,10 +126,6 @@ export class PrayerManager {
   isHydrated = $derived(
     selectedLocation.state.hydrated && onboardingState.state.hydrated
   );
-
-  isSetupRequired = $derived.by(() => {
-    return !selectedLocation.state.label || !selectedLocation.state.id;
-  });
 
   currentLocationLabel = $derived(
     formattedLocation(selectedLocation.state.label)
@@ -175,20 +168,21 @@ export class PrayerManager {
     // 1. Check today's remaining prayers
     for (const prayer of this.enabledPrayers) {
       const prayerDate = this.parseTime(prayer.time);
-      if (prayerDate > now) {
+      if (prayerDate && prayerDate > now) {
         return { ...prayer, date: prayerDate, isToday: true };
       }
     }
 
-    // 2. If none, check tomorrow's first prayer
+    // 2. If none, check tomorrow's first valid prayer
     const tomorrowPrayers = this.getEnabledPrayersList(
       this.tomorrowsPrayerTimes
     );
-    if (tomorrowPrayers.length > 0) {
-      const firstPrayer = tomorrowPrayers[0];
-      const prayerDate = this.parseTime(firstPrayer.time);
-      prayerDate.setDate(prayerDate.getDate() + 1); // Add 1 day
-      return { ...firstPrayer, date: prayerDate, isToday: false };
+    for (const prayer of tomorrowPrayers) {
+      const prayerDate = this.parseTime(prayer.time);
+      if (prayerDate) {
+        prayerDate.setDate(prayerDate.getDate() + 1); // Add 1 day
+        return { ...prayer, date: prayerDate, isToday: false };
+      }
     }
 
     return null;
@@ -230,15 +224,24 @@ export class PrayerManager {
       .filter((p) => p.enabled);
   }
 
-  private parseTime(timeString: string): Date {
+  private parseTime(timeString: string): Date | null {
     return parseTimeString(timeString, this.currentTime);
   }
 
   // --- Notification Logic ---
 
+  private static readonly MAX_NOTIFICATION_GAP_MS = 60_000;
+
   private async checkNotifications(prev: Date, current: Date) {
+    if (
+      current.getTime() - prev.getTime() >
+      PrayerManager.MAX_NOTIFICATION_GAP_MS
+    ) {
+      return;
+    }
     for (const prayer of this.enabledPrayers) {
       const prayerDate = this.parseTime(prayer.time);
+      if (!prayerDate) continue;
 
       // 1. Pre-prayer notification (N minutes before)
       const nMinutesBefore = new Date(
@@ -266,19 +269,8 @@ export class PrayerManager {
     return targetTime > prevTime && targetTime <= currentTime;
   }
 
-  private isSameTime(d1: Date, d2: Date): boolean {
-    return (
-      d1.getHours() === d2.getHours() &&
-      d1.getMinutes() === d2.getMinutes() &&
-      d1.getSeconds() === d2.getSeconds()
-    ); // Assuming loop runs close to second boundary
-    // Note: In a real loop, seconds might skip if blocked.
-    // But for a desktop clock app, this simple check is usually 'good enough'
-    // or we'd need state to track 'last checked time'.
-  }
-
   private async sendNMinutesNotification(name: string, time: string) {
-    if (await this.ensurePermission()) {
+    if (await ensureNotificationPermission()) {
       invoke('send_native_notification', {
         title: t('notifications.reminder_title', {
           minutes: timeRemaining.state.minutes,
@@ -294,7 +286,7 @@ export class PrayerManager {
   }
 
   private async sendPrayerNotification(name: string, time: string) {
-    if (await this.ensurePermission()) {
+    if (await ensureNotificationPermission()) {
       invoke('send_native_notification', {
         title: t('notifications.exact_title', {
           name: t('prayers.' + name.toLowerCase()),
@@ -323,14 +315,5 @@ export class PrayerManager {
     } else {
       playSound('solemn.mp3');
     }
-  }
-
-  private async ensurePermission(): Promise<boolean> {
-    let granted = await isPermissionGranted();
-    if (!granted) {
-      const result = await requestPermission();
-      granted = result === 'granted';
-    }
-    return granted;
   }
 }

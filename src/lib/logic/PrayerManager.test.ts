@@ -25,18 +25,26 @@ const mockOnboarding = vi.hoisted(() => ({
   },
 }));
 
+const mockCalculationSettings = vi.hoisted(() => ({
+  state: {
+    method: 'NU',
+    fajrAngle: 20,
+    dhuhrMinutes: 0,
+    asrMethod: 'Standard',
+    maghrib: 1,
+    maghribMode: 'minutes',
+    isha: 18,
+    ishaMode: 'degrees',
+    midnight: 'Standard',
+    highLatitudes: 'NightMiddle',
+  },
+}));
+
 vi.mock('$lib/store/selectedLocation', () => ({
   selectedLocation: mockLocation,
 }));
 vi.mock('$lib/store/calculationSettings', () => ({
-  calculationSettings: {
-    state: {
-      method: 'NU',
-      dhuhrMinutes: 0,
-      asrMethod: 'Standard',
-      highLatitudes: 'NightMiddle',
-    },
-  },
+  calculationSettings: mockCalculationSettings,
 }));
 vi.mock('$lib/store/selectedTimes', () => ({
   selectedTimes: {
@@ -206,29 +214,82 @@ describe('PrayerManager', () => {
     manager2.destroy();
   });
 
-  it('should detect when setup is required (empty location)', () => {
-    // 1. Initially Jakarta (from beforeEach), setup NOT required
-    expect(manager.isSetupRequired).toBe(false);
+  it('should preserve built-in preset Maghrib and Isha parameters', () => {
+    const nuTimes = manager.todaysPrayerTimes;
 
-    // 2. Set label to empty and create new manager to pick up change
-    mockLocation.state.label = '';
-    let manager2 = new PrayerManager();
-    expect(manager2.isSetupRequired).toBe(true);
-    manager2.destroy();
+    // ISNA uses 15° Isha instead of custom default 18°
+    mockCalculationSettings.state.method = 'ISNA';
+    const isnaManager = new PrayerManager();
+    const isnaTimes = isnaManager.todaysPrayerTimes;
+    isnaManager.destroy();
 
-    // 3. Reset and check again
-    mockLocation.state.label = 'Jakarta';
-    manager2 = new PrayerManager();
-    expect(manager2.isSetupRequired).toBe(false);
-    manager2.destroy();
+    // Makkah uses 90 min after Maghrib for Isha
+    mockCalculationSettings.state.method = 'Makkah';
+    const makkahManager = new PrayerManager();
+    const makkahTimes = makkahManager.todaysPrayerTimes;
+    makkahManager.destroy();
 
-    // 4. Set ID to empty
-    mockLocation.state.id = '';
-    manager2 = new PrayerManager();
-    expect(manager2.isSetupRequired).toBe(true);
-    manager2.destroy();
+    expect(isnaTimes.isha).not.toBe(nuTimes.isha);
+    expect(makkahTimes.isha).not.toBe(nuTimes.isha);
 
-    // Clean up mock for other tests
-    mockLocation.state.id = 'jakarta-1';
+    // Custom method should apply configured maghrib/isha values
+    mockCalculationSettings.state.method = 'custom';
+    mockCalculationSettings.state.fajrAngle = 20;
+    mockCalculationSettings.state.maghrib = 1;
+    mockCalculationSettings.state.maghribMode = 'minutes';
+    mockCalculationSettings.state.isha = 18;
+    mockCalculationSettings.state.ishaMode = 'degrees';
+    const customManager = new PrayerManager();
+    const customTimes = customManager.todaysPrayerTimes;
+    customManager.destroy();
+
+    expect(customTimes.isha).toBe(nuTimes.isha);
+
+    // Reset
+    mockCalculationSettings.state.method = 'NU';
+  });
+
+  it('should suppress notifications and sound after a >60s sleep/wake gap', async () => {
+    const invokeMock = vi.mocked(await import('@tauri-apps/api/core')).invoke;
+    const playSoundMock = vi.mocked(await import('$lib/sound')).playSound;
+    invokeMock.mockClear();
+    playSoundMock.mockClear();
+
+    const prayer = manager.enabledPrayers[0];
+    const prayerTime = (manager as any).parseTime(prayer.time);
+
+    // Simulate 4-hour sleep spanning across prayer time
+    const prev = new Date(prayerTime.getTime() - 2 * 60 * 60 * 1000);
+    const current = new Date(prayerTime.getTime() + 2 * 60 * 60 * 1000);
+    vi.setSystemTime(current);
+    manager.currentTime = new Date(current);
+
+    await (manager as any).checkNotifications(prev, current);
+
+    expect(invokeMock).not.toHaveBeenCalled();
+    expect(playSoundMock).not.toHaveBeenCalled();
+  });
+
+  it('should skip unparseable high-latitude ----- times without NaN countdown', () => {
+    const prevLat = mockLocation.state.latitude;
+    const prevLon = mockLocation.state.longitude;
+    const prevHighLat = mockCalculationSettings.state.highLatitudes;
+
+    // Reykjavik in midsummer with High Latitudes = None produces '-----' for Fajr/Isha
+    mockLocation.state.latitude = 64.1466;
+    mockLocation.state.longitude = -21.9426;
+    mockCalculationSettings.state.highLatitudes = 'None';
+    vi.setSystemTime(new Date('2026-06-21T23:55:00Z'));
+
+    const highLatManager = new PrayerManager();
+    expect(highLatManager.todaysPrayerTimes.fajr).toBe('-----');
+    expect(highLatManager.nextPrayer).not.toBeNull();
+    expect(highLatManager.nextPrayer?.time).not.toBe('-----');
+    expect(highLatManager.countdownString).toMatch(/^\d{2}:\d{2}:\d{2}$/);
+    highLatManager.destroy();
+
+    mockLocation.state.latitude = prevLat;
+    mockLocation.state.longitude = prevLon;
+    mockCalculationSettings.state.highLatitudes = prevHighLat;
   });
 });
