@@ -272,15 +272,19 @@ export class PrayerManager {
   private async sendNMinutesNotification(name: string, time: string) {
     if (await ensureNotificationPermission()) {
       invoke('send_native_notification', {
-        title: t('notifications.reminder_title', {
-          minutes: timeRemaining.state.minutes,
-          name: t('prayers.' + name.toLowerCase()),
-        }),
-        body: t('notifications.reminder_body', {
-          name: t('prayers.' + name.toLowerCase()),
-          time,
-        }),
-      });
+        payload: {
+          title: t('notifications.reminder_title', {
+            minutes: timeRemaining.state.minutes,
+            name: t('prayers.' + name.toLowerCase()),
+          }),
+          body: t('notifications.reminder_body', {
+            name: t('prayers.' + name.toLowerCase()),
+            time,
+          }),
+        },
+      }).catch((err) =>
+        console.error('Failed to send reminder notification:', err)
+      );
     }
     playSound('solemn.mp3');
   }
@@ -288,15 +292,19 @@ export class PrayerManager {
   private async sendPrayerNotification(name: string, time: string) {
     if (await ensureNotificationPermission()) {
       invoke('send_native_notification', {
-        title: t('notifications.exact_title', {
-          name: t('prayers.' + name.toLowerCase()),
-          time,
-        }),
-        body: t('notifications.exact_body', {
-          name: t('prayers.' + name.toLowerCase()),
-          location: this.currentLocationLabel,
-        }),
-      });
+        payload: {
+          title: t('notifications.exact_title', {
+            name: t('prayers.' + name.toLowerCase()),
+            time,
+          }),
+          body: t('notifications.exact_body', {
+            name: t('prayers.' + name.toLowerCase()),
+            location: this.currentLocationLabel,
+          }),
+        },
+      }).catch((err) =>
+        console.error('Failed to send prayer notification:', err)
+      );
     }
 
     // Sound logic

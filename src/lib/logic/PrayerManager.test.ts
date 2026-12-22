@@ -82,7 +82,7 @@ vi.mock('$lib/store/onboarding', () => ({
   onboardingState: mockOnboarding,
 }));
 vi.mock('@tauri-apps/api/core', () => ({
-  invoke: vi.fn(),
+  invoke: vi.fn(() => Promise.resolve()),
 }));
 vi.mock('@tauri-apps/plugin-notification', () => ({
   isPermissionGranted: vi.fn(() => Promise.resolve(true)),
@@ -169,7 +169,9 @@ describe('PrayerManager', () => {
     expect(invokeMock).toHaveBeenCalledWith(
       'send_native_notification',
       expect.objectContaining({
-        title: expect.stringContaining(prayer.name),
+        payload: expect.objectContaining({
+          title: expect.stringContaining(prayer.name),
+        }),
       })
     );
   });
@@ -193,7 +195,9 @@ describe('PrayerManager', () => {
     expect(invokeMock).toHaveBeenCalledWith(
       'send_native_notification',
       expect.objectContaining({
-        title: expect.stringContaining(prayer.name),
+        payload: expect.objectContaining({
+          title: expect.stringContaining(prayer.name),
+        }),
       })
     );
   });
