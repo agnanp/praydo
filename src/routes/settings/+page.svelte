@@ -4,7 +4,7 @@
     createToaster,
     Switch,
     Tabs,
-    Toaster,
+    Toast,
   } from '@skeletonlabs/skeleton-svelte';
   import {
     MapPin,
@@ -176,7 +176,17 @@
   });
 </script>
 
-<Toaster {toaster}></Toaster>
+<Toast.Group {toaster}>
+  {#snippet children(toast)}
+    <Toast {toast}>
+      <Toast.Message>
+        <Toast.Title>{toast.title}</Toast.Title>
+        <Toast.Description>{toast.description}</Toast.Description>
+      </Toast.Message>
+      <Toast.CloseTrigger />
+    </Toast>
+  {/snippet}
+</Toast.Group>
 <div class="p-4 max-w-3xl mx-auto pt-10">
   <div class="flex items-center mb-6 space-x-4">
     <button
@@ -190,381 +200,377 @@
   </div>
   <div class="card p-4">
     <Tabs value={group} onValueChange={(e) => (group = e.value)}>
-      {#snippet list()}
-        <Tabs.Control value="location">
-          {#snippet lead()}<MapPin size={20} />{/snippet}
+      <Tabs.List>
+        <Tabs.Trigger value="location">
+          <MapPin size={20} />
           {t('settings.tabs.location')}
-        </Tabs.Control>
-        <Tabs.Control value="calculation">
-          {#snippet lead()}<Calculator size={20} />{/snippet}
+        </Tabs.Trigger>
+        <Tabs.Trigger value="calculation">
+          <Calculator size={20} />
           {t('settings.tabs.calculation')}
-        </Tabs.Control>
-        <Tabs.Control value="prayer">
-          {#snippet lead()}<CalendarCheck size={20} />{/snippet}
+        </Tabs.Trigger>
+        <Tabs.Trigger value="prayer">
+          <CalendarCheck size={20} />
           {t('settings.tabs.prayer')}
-        </Tabs.Control>
-        <Tabs.Control value="alert">
-          {#snippet lead()}<BellRing size={20} />{/snippet}
+        </Tabs.Trigger>
+        <Tabs.Trigger value="alert">
+          <BellRing size={20} />
           {t('settings.tabs.alert')}
-        </Tabs.Control>
-        <Tabs.Control value="general">
-          {#snippet lead()}<Settings size={20} />{/snippet}
+        </Tabs.Trigger>
+        <Tabs.Trigger value="general">
+          <Settings size={20} />
           {t('settings.tabs.general')}
-        </Tabs.Control>
-      {/snippet}
-      {#snippet content()}
-        <Tabs.Panel value="location">
-          <div class="px-4">
-            <label class="label">
-              <div class="input-group grid-cols-[auto_1fr_auto]">
-                <div class="ig-cell preset-tonal">
-                  <Search size={16} />
-                </div>
-                <input
-                  class="ig-input"
-                  type="search"
-                  placeholder={t('settings.location.placeholder')}
-                  bind:value={searchQuery}
-                />
-                <button
-                  class="ig-btn preset-filled"
-                  onclick={handleLocationSearch}>{t('common.submit')}</button
-                >
-              </div>
-            </label>
-            {#if selectedLocation.state.label}
-              <div class="mt-4 p-3 bg-surface-500 rounded dark:bg-surface-800">
-                <p class="font-medium">{t('settings.location.selected')}</p>
-                <p>{selectedLocation.state.label}</p>
-                <p class="text-sm text-surface-700 dark:text-surface-600">
-                  {t('settings.location.coordinates')}: {selectedLocation.state
-                    .latitude}, {selectedLocation.state.longitude}
-                </p>
-              </div>
-            {/if}
-            <!-- OpenStreetMap Attribution -->
-            <div class="p-1 rounded text-sm text-surface-800 text-right">
-              <span>{t('settings.location.attribution')}</span>
-              <a
-                href="https://www.openstreetmap.org/copyright"
-                target="_blank"
-                rel="noopener noreferrer"
-                class="text-primary hover:underline"
+        </Tabs.Trigger>
+        <Tabs.Indicator />
+      </Tabs.List>
+      <Tabs.Content value="location">
+        <div class="px-4">
+          <label class="label">
+            <div class="field-group grid-cols-[auto_1fr_auto]">
+              <span class="label label-text preset-tonal">
+                <Search size={16} />
+              </span>
+              <input
+                class="input"
+                type="search"
+                placeholder={t('settings.location.placeholder')}
+                bind:value={searchQuery}
+              />
+              <button class="btn preset-filled" onclick={handleLocationSearch}
+                >{t('common.submit')}</button
               >
-                OpenStreetMap (© OpenStreetMap contributors)
-              </a>
             </div>
+          </label>
+          {#if selectedLocation.state.label}
+            <div class="mt-4 p-3 bg-surface-500 rounded dark:bg-surface-800">
+              <p class="font-medium">{t('settings.location.selected')}</p>
+              <p>{selectedLocation.state.label}</p>
+              <p class="text-sm text-surface-700 dark:text-surface-600">
+                {t('settings.location.coordinates')}: {selectedLocation.state
+                  .latitude}, {selectedLocation.state.longitude}
+              </p>
+            </div>
+          {/if}
+          <!-- OpenStreetMap Attribution -->
+          <div class="p-1 rounded text-sm text-surface-800 text-right">
+            <span>{t('settings.location.attribution')}</span>
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-primary hover:underline"
+            >
+              OpenStreetMap (© OpenStreetMap contributors)
+            </a>
           </div>
-        </Tabs.Panel>
-        <Tabs.Panel value="calculation">
-          <form class="w-full space-y-4 px-4">
-            <label class="label">
-              <span class="label-text">{t('settings.calculation.method')}</span>
-              <select
-                bind:value={calculationSettings.state.method}
-                class="select"
-              >
-                {#each calculationMethods as method}
-                  <option value={method.value}
-                    >{method.value === 'custom'
-                      ? t('settings.calculation.custom')
-                      : method.label}</option
-                  >
-                {/each}
-              </select>
-            </label>
-            {#if calculationSettings.state.method === 'custom'}
-              <label class="label">
-                <span class="label-text"
-                  >{t('settings.calculation.fajr_angle')}</span
+        </div>
+      </Tabs.Content>
+      <Tabs.Content value="calculation">
+        <form class="w-full space-y-4 px-4">
+          <label class="label">
+            <span class="label-text">{t('settings.calculation.method')}</span>
+            <select
+              bind:value={calculationSettings.state.method}
+              class="select"
+            >
+              {#each calculationMethods as method}
+                <option value={method.value}
+                  >{method.value === 'custom'
+                    ? t('settings.calculation.custom')
+                    : method.label}</option
                 >
-                <div class="input-group grid-cols-[1fr_auto]">
-                  <input
-                    type="number"
-                    bind:value={calculationSettings.state.fajrAngle}
-                    class="ig-input"
-                    placeholder={t('settings.calculation.fajr_angle')}
-                  />
-                  <div class="ig-cell preset-tonal">
-                    {t('settings.calculation.degrees')}
-                  </div>
-                </div>
-              </label>
-              <label class="label">
-                <span class="label-text"
-                  >{t('settings.calculation.maghrib')}</span
-                >
-                <div class="input-group grid-cols-[1fr_auto]">
-                  <input
-                    class="ig-input"
-                    type="number"
-                    value={calculationSettings.state.maghrib}
-                    onchange={handleInputMaghribChange}
-                    placeholder={maghribPlaceholder}
-                  />
-                  <select
-                    class="ig-select preset-tonal-tertiary"
-                    bind:value={calculationSettings.state.maghribMode}
-                  >
-                    <option value="degrees"
-                      >{t('settings.calculation.degrees')}</option
-                    >
-                    <option value="minutes"
-                      >{t('settings.calculation.minutes')}</option
-                    >
-                  </select>
-                </div>
-              </label>
-              <label class="label">
-                <span class="label-text">{t('settings.calculation.isha')}</span>
-                <div class="input-group grid-cols-[1fr_auto]">
-                  <input
-                    class="ig-input"
-                    type="number"
-                    value={calculationSettings.state.isha}
-                    onchange={handleInputIshaChange}
-                    placeholder={ishaPlaceholder}
-                  />
-                  <select
-                    class="ig-select preset-tonal-tertiary"
-                    bind:value={calculationSettings.state.ishaMode}
-                  >
-                    <option value="degrees"
-                      >{t('settings.calculation.degrees')}</option
-                    >
-                    <option value="minutes"
-                      >{t('settings.calculation.minutes')}</option
-                    >
-                  </select>
-                </div>
-              </label>
-              <label class="label">
-                <span class="label-text"
-                  >{t('settings.calculation.midnight')}</span
-                >
-                <select
-                  bind:value={calculationSettings.state.midnight}
-                  class="select"
-                >
-                  {#each midnightMethods as method}
-                    <option value={method.value}>{method.label}</option>
-                  {/each}
-                </select>
-              </label>
-            {/if}
-            <label class="label">
-              <span class="label-text">{t('settings.calculation.dhuhr')}</span>
-              <div class="input-group grid-cols-[1fr_auto]">
-                <input
-                  class="ig-input"
-                  type="number"
-                  value={calculationSettings.state.dhuhrMinutes}
-                  onchange={handleInputDhuhrChange}
-                  placeholder={t('settings.calculation.dhuhr')}
-                />
-                <div class="ig-cell preset-tonal">
-                  {t('settings.calculation.minutes')}
-                </div>
-              </div>
-            </label>
-            <label class="label">
-              <span class="label-text">{t('settings.calculation.asr')}</span>
-              <select
-                bind:value={calculationSettings.state.asrMethod}
-                class="select"
-              >
-                {#each asrMethods as method}
-                  <option value={method.value}>{method.label}</option>
-                {/each}
-              </select>
-            </label>
-            <label class="label">
-              <span class="label-text"
-                >{t('settings.calculation.high_lat')}</span
-              >
-              <select
-                bind:value={calculationSettings.state.highLatitudes}
-                class="select"
-              >
-                {#each highLatitudeMethods as method}
-                  <option value={method.value}>{method.label}</option>
-                {/each}
-              </select>
-            </label>
-          </form>
-        </Tabs.Panel>
-        <Tabs.Panel value="prayer">
-          <div class="px-4">
-            <h6 class="h6 mb-4">{t('settings.prayer.show_times')}</h6>
-            <div class="grid grid-cols-2 gap-4 mb-8">
-              <label class="flex items-center space-x-2">
-                <input
-                  class="checkbox"
-                  type="checkbox"
-                  bind:checked={selectedTimes.state.daily.fajr}
-                />
-                <p>{t('prayers.fajr')}</p>
-              </label>
-              <label class="flex items-center space-x-2">
-                <input
-                  class="checkbox"
-                  type="checkbox"
-                  bind:checked={selectedTimes.state.daily.sunrise}
-                />
-                <p>{t('prayers.sunrise')}</p>
-              </label>
-              <label class="flex items-center space-x-2">
-                <input
-                  class="checkbox"
-                  type="checkbox"
-                  bind:checked={selectedTimes.state.daily.dhuhr}
-                />
-                <p>{t('prayers.dhuhr')}</p>
-              </label>
-              <label class="flex items-center space-x-2">
-                <input
-                  class="checkbox"
-                  type="checkbox"
-                  bind:checked={selectedTimes.state.daily.asr}
-                />
-                <p>{t('prayers.asr')}</p>
-              </label>
-              <label class="flex items-center space-x-2">
-                <input
-                  class="checkbox"
-                  type="checkbox"
-                  bind:checked={selectedTimes.state.daily.maghrib}
-                />
-                <p>{t('prayers.maghrib')}</p>
-              </label>
-              <label class="flex items-center space-x-2">
-                <input
-                  class="checkbox"
-                  type="checkbox"
-                  bind:checked={selectedTimes.state.daily.isha}
-                />
-                <p>{t('prayers.isha')}</p>
-              </label>
-            </div>
-            <h6 class="h6 mb-4">{t('settings.prayer.play_adzan')}</h6>
-            <div class="grid grid-cols-2 gap-4 mb-8">
-              <label class="flex items-center space-x-2">
-                <input
-                  class="checkbox"
-                  type="checkbox"
-                  bind:checked={selectedAlert.state.alert.fajr}
-                />
-                <p>{t('prayers.fajr')}</p>
-              </label>
-              <label class="flex items-center space-x-2">
-                <input
-                  class="checkbox"
-                  type="checkbox"
-                  bind:checked={selectedAlert.state.alert.dhuhr}
-                />
-                <p>{t('prayers.dhuhr')}</p>
-              </label>
-              <label class="flex items-center space-x-2">
-                <input
-                  class="checkbox"
-                  type="checkbox"
-                  bind:checked={selectedAlert.state.alert.asr}
-                />
-                <p>{t('prayers.asr')}</p>
-              </label>
-              <label class="flex items-center space-x-2">
-                <input
-                  class="checkbox"
-                  type="checkbox"
-                  bind:checked={selectedAlert.state.alert.maghrib}
-                />
-                <p>{t('prayers.maghrib')}</p>
-              </label>
-              <label class="flex items-center space-x-2">
-                <input
-                  class="checkbox"
-                  type="checkbox"
-                  bind:checked={selectedAlert.state.alert.isha}
-                />
-                <p>{t('prayers.isha')}</p>
-              </label>
-            </div>
-            <h6 class="h6 mb-4">{t('settings.prayer.time_format')}</h6>
-            <form class="space-y-2">
-              <label class="flex items-center space-x-2">
-                <input
-                  class="radio"
-                  type="radio"
-                  checked
-                  name="radio-direct"
-                  bind:group={selectedTimes.state.format}
-                  value="12h"
-                />
-                <p>{t('settings.prayer.format_12h')}</p>
-              </label>
-              <label class="flex items-center space-x-2">
-                <input
-                  class="radio"
-                  type="radio"
-                  name="radio-direct"
-                  bind:group={selectedTimes.state.format}
-                  value="24h"
-                />
-                <p>{t('settings.prayer.format_24h')}</p>
-              </label>
-            </form>
-          </div>
-        </Tabs.Panel>
-        <Tabs.Panel value="alert">
-          <label class="label px-4">
-            <span class="label-text">{t('settings.alert.reminder')}</span>
-            <select bind:value={timeRemaining.state.minutes} class="select">
-              {#each options as option}
-                <option value={option.value}>{option.label}</option>
               {/each}
             </select>
           </label>
-        </Tabs.Panel>
-        <Tabs.Panel value="general">
-          <div class="space-y-4">
-            <label class="flex items-center space-x-2 px-4">
-              <Switch
-                name="autostart"
-                controlActive="preset-tonal-primary"
-                controlInactive="bg-secondary-50"
-                checked={autostartEnabled}
-                onCheckedChange={toggleAutostart}
-              />
-              <p>{t('settings.general.autostart')}</p>
+          {#if calculationSettings.state.method === 'custom'}
+            <label class="label">
+              <span class="label-text"
+                >{t('settings.calculation.fajr_angle')}</span
+              >
+              <div class="field-group grid-cols-[1fr_auto]">
+                <input
+                  type="number"
+                  bind:value={calculationSettings.state.fajrAngle}
+                  class="input"
+                  placeholder={t('settings.calculation.fajr_angle')}
+                />
+                <span class="label label-text preset-tonal">
+                  {t('settings.calculation.degrees')}
+                </span>
+              </div>
             </label>
-            <label class="flex items-center space-x-2 px-4">
-              <Lightswitch />
-              <p>{t('settings.general.dark_mode')}</p>
+            <label class="label">
+              <span class="label-text">{t('settings.calculation.maghrib')}</span
+              >
+              <div class="field-group grid-cols-[1fr_auto]">
+                <input
+                  class="input"
+                  type="number"
+                  value={calculationSettings.state.maghrib}
+                  onchange={handleInputMaghribChange}
+                  placeholder={maghribPlaceholder}
+                />
+                <select
+                  class="select preset-tonal-tertiary"
+                  bind:value={calculationSettings.state.maghribMode}
+                >
+                  <option value="degrees"
+                    >{t('settings.calculation.degrees')}</option
+                  >
+                  <option value="minutes"
+                    >{t('settings.calculation.minutes')}</option
+                  >
+                </select>
+              </div>
             </label>
-            <label class="label px-4">
-              <span class="label-text">{t('settings.general.language')}</span>
-              <select bind:value={languageSettings.state.lang} class="select">
-                <option value="en">English</option>
-                <option value="id">Bahasa Indonesia</option>
+            <label class="label">
+              <span class="label-text">{t('settings.calculation.isha')}</span>
+              <div class="field-group grid-cols-[1fr_auto]">
+                <input
+                  class="input"
+                  type="number"
+                  value={calculationSettings.state.isha}
+                  onchange={handleInputIshaChange}
+                  placeholder={ishaPlaceholder}
+                />
+                <select
+                  class="select preset-tonal-tertiary"
+                  bind:value={calculationSettings.state.ishaMode}
+                >
+                  <option value="degrees"
+                    >{t('settings.calculation.degrees')}</option
+                  >
+                  <option value="minutes"
+                    >{t('settings.calculation.minutes')}</option
+                  >
+                </select>
+              </div>
+            </label>
+            <label class="label">
+              <span class="label-text"
+                >{t('settings.calculation.midnight')}</span
+              >
+              <select
+                bind:value={calculationSettings.state.midnight}
+                class="select"
+              >
+                {#each midnightMethods as method}
+                  <option value={method.value}>{method.label}</option>
+                {/each}
               </select>
             </label>
-            <div
-              class="flex items-center justify-between px-4 pt-4 border-t border-surface-900/20"
-            >
-              <p
-                class="text-sm font-medium text-surface-900 dark:text-surface-300"
-              >
-                {t('settings.general.version')}
-              </p>
-              <p
-                class="text-sm font-mono text-surface-900 dark:text-surface-300"
-              >
-                {appVersion || '...'}
-              </p>
+          {/if}
+          <label class="label">
+            <span class="label-text">{t('settings.calculation.dhuhr')}</span>
+            <div class="field-group grid-cols-[1fr_auto]">
+              <input
+                class="input"
+                type="number"
+                value={calculationSettings.state.dhuhrMinutes}
+                onchange={handleInputDhuhrChange}
+                placeholder={t('settings.calculation.dhuhr')}
+              />
+              <span class="label label-text preset-tonal">
+                {t('settings.calculation.minutes')}
+              </span>
             </div>
+          </label>
+          <label class="label">
+            <span class="label-text">{t('settings.calculation.asr')}</span>
+            <select
+              bind:value={calculationSettings.state.asrMethod}
+              class="select"
+            >
+              {#each asrMethods as method}
+                <option value={method.value}>{method.label}</option>
+              {/each}
+            </select>
+          </label>
+          <label class="label">
+            <span class="label-text">{t('settings.calculation.high_lat')}</span>
+            <select
+              bind:value={calculationSettings.state.highLatitudes}
+              class="select"
+            >
+              {#each highLatitudeMethods as method}
+                <option value={method.value}>{method.label}</option>
+              {/each}
+            </select>
+          </label>
+        </form>
+      </Tabs.Content>
+      <Tabs.Content value="prayer">
+        <div class="px-4">
+          <h6 class="h6 mb-4">{t('settings.prayer.show_times')}</h6>
+          <div class="grid grid-cols-2 gap-4 mb-8">
+            <label class="flex items-center space-x-2">
+              <input
+                class="checkbox"
+                type="checkbox"
+                bind:checked={selectedTimes.state.daily.fajr}
+              />
+              <p>{t('prayers.fajr')}</p>
+            </label>
+            <label class="flex items-center space-x-2">
+              <input
+                class="checkbox"
+                type="checkbox"
+                bind:checked={selectedTimes.state.daily.sunrise}
+              />
+              <p>{t('prayers.sunrise')}</p>
+            </label>
+            <label class="flex items-center space-x-2">
+              <input
+                class="checkbox"
+                type="checkbox"
+                bind:checked={selectedTimes.state.daily.dhuhr}
+              />
+              <p>{t('prayers.dhuhr')}</p>
+            </label>
+            <label class="flex items-center space-x-2">
+              <input
+                class="checkbox"
+                type="checkbox"
+                bind:checked={selectedTimes.state.daily.asr}
+              />
+              <p>{t('prayers.asr')}</p>
+            </label>
+            <label class="flex items-center space-x-2">
+              <input
+                class="checkbox"
+                type="checkbox"
+                bind:checked={selectedTimes.state.daily.maghrib}
+              />
+              <p>{t('prayers.maghrib')}</p>
+            </label>
+            <label class="flex items-center space-x-2">
+              <input
+                class="checkbox"
+                type="checkbox"
+                bind:checked={selectedTimes.state.daily.isha}
+              />
+              <p>{t('prayers.isha')}</p>
+            </label>
           </div>
-        </Tabs.Panel>
-      {/snippet}
+          <h6 class="h6 mb-4">{t('settings.prayer.play_adzan')}</h6>
+          <div class="grid grid-cols-2 gap-4 mb-8">
+            <label class="flex items-center space-x-2">
+              <input
+                class="checkbox"
+                type="checkbox"
+                bind:checked={selectedAlert.state.alert.fajr}
+              />
+              <p>{t('prayers.fajr')}</p>
+            </label>
+            <label class="flex items-center space-x-2">
+              <input
+                class="checkbox"
+                type="checkbox"
+                bind:checked={selectedAlert.state.alert.dhuhr}
+              />
+              <p>{t('prayers.dhuhr')}</p>
+            </label>
+            <label class="flex items-center space-x-2">
+              <input
+                class="checkbox"
+                type="checkbox"
+                bind:checked={selectedAlert.state.alert.asr}
+              />
+              <p>{t('prayers.asr')}</p>
+            </label>
+            <label class="flex items-center space-x-2">
+              <input
+                class="checkbox"
+                type="checkbox"
+                bind:checked={selectedAlert.state.alert.maghrib}
+              />
+              <p>{t('prayers.maghrib')}</p>
+            </label>
+            <label class="flex items-center space-x-2">
+              <input
+                class="checkbox"
+                type="checkbox"
+                bind:checked={selectedAlert.state.alert.isha}
+              />
+              <p>{t('prayers.isha')}</p>
+            </label>
+          </div>
+          <h6 class="h6 mb-4">{t('settings.prayer.time_format')}</h6>
+          <form class="space-y-2">
+            <label class="flex items-center space-x-2">
+              <input
+                class="radio"
+                type="radio"
+                checked
+                name="radio-direct"
+                bind:group={selectedTimes.state.format}
+                value="12h"
+              />
+              <p>{t('settings.prayer.format_12h')}</p>
+            </label>
+            <label class="flex items-center space-x-2">
+              <input
+                class="radio"
+                type="radio"
+                name="radio-direct"
+                bind:group={selectedTimes.state.format}
+                value="24h"
+              />
+              <p>{t('settings.prayer.format_24h')}</p>
+            </label>
+          </form>
+        </div>
+      </Tabs.Content>
+      <Tabs.Content value="alert">
+        <label class="label px-4">
+          <span class="label-text">{t('settings.alert.reminder')}</span>
+          <select bind:value={timeRemaining.state.minutes} class="select">
+            {#each options as option}
+              <option value={option.value}>{option.label}</option>
+            {/each}
+          </select>
+        </label>
+      </Tabs.Content>
+      <Tabs.Content value="general">
+        <div class="space-y-4">
+          <label class="flex items-center space-x-2 px-4">
+            <Switch
+              name="autostart"
+              checked={autostartEnabled}
+              onCheckedChange={toggleAutostart}
+            >
+              <Switch.Control>
+                <Switch.Thumb />
+              </Switch.Control>
+              <Switch.HiddenInput />
+            </Switch>
+            <p>{t('settings.general.autostart')}</p>
+          </label>
+          <label class="flex items-center space-x-2 px-4">
+            <Lightswitch />
+            <p>{t('settings.general.dark_mode')}</p>
+          </label>
+          <label class="label px-4">
+            <span class="label-text">{t('settings.general.language')}</span>
+            <select bind:value={languageSettings.state.lang} class="select">
+              <option value="en">English</option>
+              <option value="id">Bahasa Indonesia</option>
+            </select>
+          </label>
+          <div
+            class="flex items-center justify-between px-4 pt-4 border-t border-surface-900/20"
+          >
+            <p
+              class="text-sm font-medium text-surface-900 dark:text-surface-300"
+            >
+              {t('settings.general.version')}
+            </p>
+            <p class="text-sm font-mono text-surface-900 dark:text-surface-300">
+              {appVersion || '...'}
+            </p>
+          </div>
+        </div>
+      </Tabs.Content>
     </Tabs>
   </div>
 </div>

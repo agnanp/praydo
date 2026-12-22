@@ -72,19 +72,19 @@
           </p>
 
           <div class="space-y-4">
-            <div class="input-group grid-cols-[auto_1fr_auto]">
-              <div class="ig-cell preset-tonal">
+            <div class="field-group grid-cols-[auto_1fr_auto]">
+              <span class="label label-text preset-tonal">
                 <Search size={16} />
-              </div>
+              </span>
               <input
-                class="ig-input"
+                class="input"
                 type="search"
                 placeholder={t('settings.location.placeholder')}
                 bind:value={searchQuery}
                 onkeydown={(e) => e.key === 'Enter' && handleLocationSearch()}
               />
               <button
-                class="ig-btn preset-filled-primary"
+                class="btn preset-filled-primary-500"
                 disabled={isSearching}
                 onclick={handleLocationSearch}
               >
@@ -202,7 +202,10 @@
 
       <div class="flex gap-2">
         {#if !manager.isFirstStep}
-          <button class="btn preset-outline" onclick={() => manager.prevStep()}>
+          <button
+            class="btn preset-outlined"
+            onclick={() => manager.prevStep()}
+          >
             {t('common.back')}
           </button>
         {/if}
@@ -218,7 +221,7 @@
           </button>
         {:else}
           <button
-            class="btn preset-filled-primary"
+            class="btn preset-filled-primary-500"
             disabled={!selectedLocation.state.label}
             onclick={() => manager.complete()}
           >
