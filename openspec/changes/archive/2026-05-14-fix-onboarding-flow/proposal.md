@@ -13,10 +13,12 @@ The onboarding wizard has 3 steps (Location, Calculation Method, Notifications) 
 ## Capabilities
 
 ### New Capabilities
+
 - `onboarding-flow`: Manages the multi-step onboarding wizard lifecycle, ensuring all setup steps (location, calculation method, notifications) are completed before the main app is shown
 
 ### Modified Capabilities
-- *(none — existing specs unchanged)*
+
+- _(none — existing specs unchanged)_
 
 ## Impact
 

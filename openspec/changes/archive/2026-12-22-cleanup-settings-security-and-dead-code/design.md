@@ -7,6 +7,7 @@ See `proposal.md` for motivation. This change addresses the remaining audit item
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Fix Settings reminder dropdown reactivity and location search timer cancellation.
 - Tighten Tauri capabilities and remove the unused `opener` plugin.
 - Deduplicate location search and notification permission helpers.
@@ -14,6 +15,7 @@ See `proposal.md` for motivation. This change addresses the remaining audit item
 - Update `GeocodeApi.ts` User-Agent to `Praydo/0.6.0`.
 
 **Non-Goals:**
+
 - Changing the Settings or Onboarding UI layout or adding new translation keys.
 - Rewriting `PrayTime` or refactoring unrelated modules.
 

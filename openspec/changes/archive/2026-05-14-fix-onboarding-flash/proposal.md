@@ -13,10 +13,12 @@ This is a UX polish issue — it feels broken on every app launch.
 ## Capabilities
 
 ### New Capabilities
+
 - `hydration-state`: Tracks whether a RuneStore has completed its initial load from persistent storage, allowing the app to defer rendering decisions until data is available
 
 ### Modified Capabilities
-- *(none — no existing specs to modify)*
+
+- _(none — no existing specs to modify)_
 
 ## Impact
 

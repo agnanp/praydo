@@ -13,12 +13,14 @@ This is not a RuneStore bug — it's a design pattern issue. The app doesn't tra
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Eliminate the flash of the onboarding wizard on subsequent app launches
 - Distinguish "not yet hydrated" from "no location configured" in the rendering logic
 - Keep the fix minimal and self-contained (no new dependencies)
 - The solution should be reusable for other RuneStores that gate initial rendering
 
 **Non-Goals:**
+
 - Not modifying the RuneStore library itself
 - Not adding a global loading/splash screen (the fix should be surgical)
 - Not changing the RuneStore persistence mechanism
@@ -37,23 +39,25 @@ The `RuneStore` constructor accepts a `hooks` option with a `beforeFrontendSync`
 
 **Alternatives considered:**
 
-| Approach | Pros | Cons |
-|---|---|---|
-| `hydrated` flag via hook ✅ | Simple, uses existing RuneStore API, no new abstractions | `hydrated` gets persisted to disk (minor) |
-| `$effect` + timeout in layout | No store changes needed | Race condition, fragile timing, magic numbers |
-| Wait for IPC in `onMount` | No store changes | Doesn't guarantee IPC has completed |
-| Custom wrapper around RuneStore | Clean API | Overengineering for a simple problem |
+| Approach                        | Pros                                                     | Cons                                          |
+| ------------------------------- | -------------------------------------------------------- | --------------------------------------------- |
+| `hydrated` flag via hook ✅     | Simple, uses existing RuneStore API, no new abstractions | `hydrated` gets persisted to disk (minor)     |
+| `$effect` + timeout in layout   | No store changes needed                                  | Race condition, fragile timing, magic numbers |
+| Wait for IPC in `onMount`       | No store changes                                         | Doesn't guarantee IPC has completed           |
+| Custom wrapper around RuneStore | Clean API                                                | Overengineering for a simple problem          |
 
 ### Decision 2: Update `isSetupRequired` to check `hydrated` first
 
 Instead of:
+
 ```ts
-isSetupRequired = $derived(!label || !id)
+isSetupRequired = $derived(!label || !id);
 ```
 
 It becomes:
+
 ```ts
-needSetup = $derived(hydrated && !label && !id)
+needSetup = $derived(hydrated && !label && !id);
 // Or: loading = $derived(!hydrated); show setup if ready && no location
 ```
 

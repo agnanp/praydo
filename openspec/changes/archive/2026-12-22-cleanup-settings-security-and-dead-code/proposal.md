@@ -3,6 +3,7 @@
 ## Why
 
 The remaining audit findings leave minor functional bugs, an overly broad Tauri permission, duplicated logic, and dead code in the repository:
+
 1. Settings reminder dropdown labels (`5 minutes`, etc.) do not update when switching languages.
 2. Settings location search uses an uncancellable inner `setTimeout`, allowing rapid searches to overwrite newer results with stale queries.
 3. `src-tauri/capabilities/default.json` still allowlists unused `https://api.myquran.com/v2/*` and registers the unused `@tauri-apps/plugin-opener` / `tauri-plugin-opener` plugin.
@@ -19,11 +20,13 @@ The remaining audit findings leave minor functional bugs, an overly broad Tauri 
 ## Capabilities
 
 ### New Capabilities
+
 - `location-search`: Shared geocoding search with cancellable rate-limiting, consistent location persistence, and current User-Agent metadata.
 - `settings-localization`: Reactive translation of Settings form controls when the application language changes.
 - `tauri-capabilities`: Least-privilege Tauri HTTP allowlist and minimal registered plugins.
 
 ### Modified Capabilities
+
 <!-- None -->
 
 ## Impact

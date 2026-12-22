@@ -7,12 +7,14 @@ The wizard's "Finish" button on step 2 has an empty `onclick` handler, relying o
 ## Goals / Non-Goals
 
 **Goals:**
+
 - Show all 3 onboarding steps (Location, Method, Notifications) on first launch
 - The wizard only closes when the user clicks "Finish" on the last step
 - Persist the onboarding completion state so it doesn't show again on subsequent launches
 - Keep the fix minimal — no new dependencies, no refactoring of the wizard's internal step logic
 
 **Non-Goals:**
+
 - Not redesigning the entire onboarding UX (keeping the current 3-step layout and content)
 - Not modifying the Settings page or store behavior for location/method/notifications
 - Not adding animations or splash screens
@@ -25,15 +27,16 @@ A small RuneStore `onboarding` with `{ completed: false }` tracks whether the us
 
 **Alternatives considered:**
 
-| Approach | Pros | Cons |
-|---|---|---|
-| New RuneStore ✅ | Clean separation, auto-persisted, no schema pollution | Extra store file (minor) |
-| Add `onboardingCompleted` to `selectedLocation` store | One less file | Semantically wrong — location store shouldn't hold onboarding state |
-| Derive from existing state (e.g., "completed if location set") | No persistence needed | Doesn't solve the problem — wizard would still close on location select |
+| Approach                                                       | Pros                                                  | Cons                                                                    |
+| -------------------------------------------------------------- | ----------------------------------------------------- | ----------------------------------------------------------------------- |
+| New RuneStore ✅                                               | Clean separation, auto-persisted, no schema pollution | Extra store file (minor)                                                |
+| Add `onboardingCompleted` to `selectedLocation` store          | One less file                                         | Semantically wrong — location store shouldn't hold onboarding state     |
+| Derive from existing state (e.g., "completed if location set") | No persistence needed                                 | Doesn't solve the problem — wizard would still close on location select |
 
 ### Decision 2: Layout gates on `!onboardingCompleted` instead of `isSetupRequired`
 
 Instead of:
+
 ```svelte
 {#if prayerManager.isSetupRequired}
   <OnboardingWizard />
@@ -41,6 +44,7 @@ Instead of:
 ```
 
 Use:
+
 ```svelte
 {#if !onboardingState.state.completed}
   <OnboardingWizard />
@@ -56,6 +60,7 @@ The Finish button in step 2 sets `onboardingState.state.completed = true`. The r
 ### Decision 4: Layout retains `isHydrated` check for loading state
 
 The three-state layout stays:
+
 1. `!hydrated` → show nothing (loading)
 2. `!completed` → show onboarding wizard for all 3 steps
 3. Otherwise → render main app
