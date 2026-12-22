@@ -4,6 +4,7 @@
   import { OnboardingManager } from '$lib/logic/OnboardingManager.svelte';
   import OnboardingWizard from '$lib/components/OnboardingWizard.svelte';
   import { onboardingState } from '$lib/store/onboarding';
+  import { modeLightSwitch } from '$lib/store/modeLightSwitch';
   import '../app.css';
 
   const prayerManager = new PrayerManager();
@@ -13,6 +14,13 @@
   setContext('prayerManager', prayerManager);
 
   let { children } = $props();
+
+  $effect(() => {
+    document.documentElement.setAttribute(
+      'data-mode',
+      modeLightSwitch.state.mode || 'light'
+    );
+  });
 
   onDestroy(() => {
     prayerManager.destroy();

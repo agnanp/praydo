@@ -17,6 +17,14 @@ describe('GeocodeApi', () => {
 
     const response = await geocode('Test Place');
     expect(response.ok).toBe(true);
+    expect(fetch).toHaveBeenCalledWith(
+      expect.stringContaining('nominatim.openstreetmap.org/search'),
+      expect.objectContaining({
+        headers: expect.objectContaining({
+          'User-Agent': expect.stringMatching(/^Praydo\/0\.6\.0/),
+        }),
+      })
+    );
     const data = await response.json();
     expect(data[0].lat).toBe('1.23');
   });

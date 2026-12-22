@@ -1,7 +1,7 @@
 <script lang="ts">
-  import { onMount, getContext } from 'svelte';
+  import { getContext } from 'svelte';
   import { goto } from '$app/navigation';
-  import { ChevronLeft, ChevronRight, Home } from '@lucide/svelte';
+  import { ChevronLeft, ChevronRight } from '@lucide/svelte';
   import type { PrayerManager } from '$lib/logic/PrayerManager.svelte';
   import { selectedTimes } from '$lib/store/selectedTimes';
   import type { PrayerTimes } from '$lib/logic/types';
@@ -46,51 +46,50 @@
   }
 
   function isToday(day: number) {
+    const today = manager.currentTime;
     return (
-      day === now.getDate() &&
-      currentMonth === now.getMonth() &&
-      currentYear === now.getFullYear()
+      day === today.getDate() &&
+      currentMonth === today.getMonth() &&
+      currentYear === today.getFullYear()
     );
   }
 
   // Columns to display (based on user settings + Date)
-  const columns = [
-    { key: 'date', label: t('calendar.date') },
-    {
-      key: 'fajr',
-      label: t('prayers.fajr'),
-      enabled: selectedTimes.state.daily.fajr,
-    },
-    {
-      key: 'sunrise',
-      label: t('prayers.sunrise'),
-      enabled: selectedTimes.state.daily.sunrise,
-    },
-    {
-      key: 'dhuhr',
-      label: t('prayers.dhuhr'),
-      enabled: selectedTimes.state.daily.dhuhr,
-    },
-    {
-      key: 'asr',
-      label: t('prayers.asr'),
-      enabled: selectedTimes.state.daily.asr,
-    },
-    {
-      key: 'maghrib',
-      label: t('prayers.maghrib'),
-      enabled: selectedTimes.state.daily.maghrib,
-    },
-    {
-      key: 'isha',
-      label: t('prayers.isha'),
-      enabled: selectedTimes.state.daily.isha,
-    },
-  ].filter((c) => c.key === 'date' || c.enabled);
-
-  onMount(() => {
-    //
-  });
+  const columns = $derived(
+    [
+      { key: 'date', label: t('calendar.date') },
+      {
+        key: 'fajr',
+        label: t('prayers.fajr'),
+        enabled: selectedTimes.state.daily.fajr,
+      },
+      {
+        key: 'sunrise',
+        label: t('prayers.sunrise'),
+        enabled: selectedTimes.state.daily.sunrise,
+      },
+      {
+        key: 'dhuhr',
+        label: t('prayers.dhuhr'),
+        enabled: selectedTimes.state.daily.dhuhr,
+      },
+      {
+        key: 'asr',
+        label: t('prayers.asr'),
+        enabled: selectedTimes.state.daily.asr,
+      },
+      {
+        key: 'maghrib',
+        label: t('prayers.maghrib'),
+        enabled: selectedTimes.state.daily.maghrib,
+      },
+      {
+        key: 'isha',
+        label: t('prayers.isha'),
+        enabled: selectedTimes.state.daily.isha,
+      },
+    ].filter((c) => c.key === 'date' || c.enabled)
+  );
 </script>
 
 <div class="w-full h-screen flex flex-col p-6 gap-6">

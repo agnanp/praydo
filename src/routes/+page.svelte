@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount, getContext } from 'svelte';
+  import { getContext } from 'svelte';
   import {
     MapPin,
     Sunrise,
@@ -11,7 +11,6 @@
     CalendarDays,
   } from '@lucide/svelte';
   import { goto } from '$app/navigation';
-  import { modeLightSwitch } from '$lib/store/modeLightSwitch';
   import type { PrayerManager } from '$lib/logic/PrayerManager.svelte';
   import QiblaCompass from '$lib/components/QiblaCompass.svelte';
   import { t } from '$lib/i18n';
@@ -37,13 +36,6 @@
         return Sun;
     }
   }
-
-  onMount(() => {
-    document.documentElement.setAttribute(
-      'data-mode',
-      modeLightSwitch.state.mode
-    );
-  });
 </script>
 
 <div class="w-full h-screen p-6">

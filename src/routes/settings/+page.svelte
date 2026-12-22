@@ -15,8 +15,8 @@
     Search,
   } from '@lucide/svelte';
   import { selectedLocation } from '$lib/store/selectedLocation';
-  import { geocode } from '$lib/api/location/GeocodeApi';
-  import { onMount } from 'svelte';
+  import { searchAndSaveLocation } from '$lib/api/location/GeocodeApi';
+  import { onMount, onDestroy } from 'svelte';
   import { getVersion } from '@tauri-apps/api/app';
   import { selectedTimes } from '$lib/store/selectedTimes';
   import { selectedAlert } from '$lib/store/selectedAlert';
@@ -31,16 +31,16 @@
   } from '$lib/store/calculationSettings';
   import { goto } from '$app/navigation';
   import Lightswitch from '$lib/components/Lightswitch.svelte';
-  import { t, languageSettings, dictionaries } from '$lib/i18n';
+  import { t, languageSettings } from '$lib/i18n';
 
-  const options = [
+  const options = $derived([
     { value: 5, label: `5 ${t('common.minutes')}` },
     { value: 10, label: `10 ${t('common.minutes')}` },
     { value: 15, label: `15 ${t('common.minutes')}` },
     { value: 20, label: `20 ${t('common.minutes')}` },
     { value: 25, label: `25 ${t('common.minutes')}` },
     { value: 30, label: `30 ${t('common.minutes')}` },
-  ];
+  ]);
 
   let autostartEnabled = $state(false);
   let appVersion = $state('');
@@ -79,7 +79,7 @@
       } else {
         // If we're too fast, schedule the request for when we can make it
         const timeToWait = 1000 - (now - lastRequestTime);
-        setTimeout(() => {
+        debounceTimer = setTimeout(() => {
           searchLocation(query);
           lastRequestTime = Date.now();
         }, timeToWait);
@@ -87,37 +87,27 @@
     }, 500);
   }
 
+  onDestroy(() => {
+    clearTimeout(debounceTimer);
+  });
+
   async function searchLocation(query: string) {
     if (!query) {
       return;
     }
 
-    try {
-      const response = await geocode(query);
-      const data = await response.json();
-
-      if (response.status === 200 && data.length > 0) {
-        // Automatically select the first (and only) result
-        const item = data[0];
-        selectedLocation.state.id = item.place_id;
-        selectedLocation.state.label = item.display_name;
-        selectedLocation.state.latitude = parseFloat(item.lat);
-        selectedLocation.state.longitude = parseFloat(item.lon);
-        searchQuery = item.display_name;
-      } else {
-        // Only show error if query is substantial
-        if (query.length > 2) {
-          toaster.error({
-            title: t('common.error'),
-            description: 'No locations found',
-          });
-        }
-      }
-    } catch (error) {
-      console.error('Error fetching location:', error);
+    const result = await searchAndSaveLocation(query);
+    if (result.found && result.label) {
+      searchQuery = result.label;
+    } else if (result.error) {
       toaster.error({
         title: t('common.error'),
         description: 'Error fetching location',
+      });
+    } else if (query.length > 2) {
+      toaster.error({
+        title: t('common.error'),
+        description: 'No locations found',
       });
     }
   }

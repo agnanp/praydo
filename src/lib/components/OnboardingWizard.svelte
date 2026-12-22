@@ -2,17 +2,14 @@
   import { OnboardingManager } from '$lib/logic/OnboardingManager.svelte';
   import { fade } from 'svelte/transition';
   import { Search, MapPin, Calculator, BellRing } from '@lucide/svelte';
-  import { geocode } from '$lib/api/location/GeocodeApi';
+  import { searchAndSaveLocation } from '$lib/api/location/GeocodeApi';
   import { selectedLocation } from '$lib/store/selectedLocation';
   import {
     calculationSettings,
     calculationMethods,
   } from '$lib/store/calculationSettings';
   import { selectedAlert } from '$lib/store/selectedAlert';
-  import {
-    isPermissionGranted,
-    requestPermission,
-  } from '@tauri-apps/plugin-notification';
+  import { ensureNotificationPermission } from '$lib/utils/notification';
   import { t } from '$lib/i18n';
 
   let { manager }: { manager: OnboardingManager } = $props();
@@ -26,34 +23,13 @@
     isSearching = true;
     searchError = '';
 
-    try {
-      const response = await geocode(searchQuery);
-      const data = await response.json();
-
-      if (response.status === 200 && data.length > 0) {
-        const item = data[0];
-        selectedLocation.state.id = item.place_id;
-        selectedLocation.state.label = item.display_name;
-        selectedLocation.state.latitude = parseFloat(item.lat);
-        selectedLocation.state.longitude = parseFloat(item.lon);
-      } else {
-        searchError = 'No locations found. Please try another search.';
-      }
-    } catch (error) {
-      console.error('Error fetching location:', error);
-      searchError = 'Error fetching location. Please check your connection.';
-    } finally {
-      isSearching = false;
+    const result = await searchAndSaveLocation(searchQuery);
+    if (!result.found) {
+      searchError = result.error
+        ? 'Error fetching location. Please check your connection.'
+        : 'No locations found. Please try another search.';
     }
-  }
-
-  async function ensureNotificationPermission() {
-    let granted = await isPermissionGranted();
-    if (!granted) {
-      const result = await requestPermission();
-      granted = result === 'granted';
-    }
-    return granted;
+    isSearching = false;
   }
 
   async function toggleAllAlerts(event: Event) {
