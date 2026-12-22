@@ -239,13 +239,10 @@ class PrayTime {
 
   // set utc offset
   utcOffset(utcOffset: number | 'auto' = 'auto'): PrayTime {
-    this.set({ timezone: 'UTC' });
+    if (utcOffset !== 'auto') {
+      this.set({ timezone: 'UTC' });
+    }
     return this.set({ utcOffset });
-  }
-
-  // set utc offset in hours
-  utcOffsetHours(hours: number): PrayTime {
-    return this.utcOffset(hours * 60);
   }
 
   //---------------------- Getters ------------------------
@@ -316,13 +313,6 @@ class PrayTime {
     return this.times(date);
   }
 
-  //---------------------- Deprecated -------------------------
-
-  // deprecated: set calculation method
-  setMethod(method: CalculationMethod): void {
-    this.method(method);
-  }
-
   //---------------------- Compute Times -----------------------
 
   // compute prayer times
@@ -359,14 +349,12 @@ class PrayTime {
       dhuhr: this.midDay(times.dhuhr),
       asr: this.angleTime(this.asrAngle(params.asr, times.asr), times.asr),
       sunset: this.angleTime(horizon, times.sunset),
-      maghrib:
-        params.maghrib !== undefined && this.isMin(params.maghrib)
-          ? times.maghrib
-          : this.angleTime(params.maghrib || 0, times.maghrib),
-      isha:
-        params.isha !== undefined && this.isMin(params.isha)
-          ? times.isha
-          : this.angleTime(params.isha || 0, times.isha),
+      maghrib: this.isMin(params.maghrib)
+        ? times.maghrib
+        : this.angleTime(params.maghrib || 0, times.maghrib),
+      isha: this.isMin(params.isha)
+        ? times.isha
+        : this.angleTime(params.isha || 0, times.isha),
       midnight: this.midDay(times.midnight) + 12,
     };
   }
@@ -497,19 +485,17 @@ class PrayTime {
         night,
         -1
       ),
-      isha:
-        params.isha !== undefined && this.isMin(params.isha)
-          ? times.isha
-          : this.adjustTime(times.isha, times.sunset, params.isha || 0, night),
-      maghrib:
-        params.maghrib !== undefined && this.isMin(params.maghrib)
-          ? times.maghrib
-          : this.adjustTime(
-              times.maghrib,
-              times.sunset,
-              params.maghrib || 0,
-              night
-            ),
+      isha: this.isMin(params.isha)
+        ? times.isha
+        : this.adjustTime(times.isha, times.sunset, params.isha || 0, night),
+      maghrib: this.isMin(params.maghrib)
+        ? times.maghrib
+        : this.adjustTime(
+            times.maghrib,
+            times.sunset,
+            params.maghrib || 0,
+            night
+          ),
     });
   }
 
@@ -581,7 +567,7 @@ class PrayTime {
   }
 
   // detect if input contains 'min'
-  private isMin(str: number | string): boolean {
+  private isMin(str?: number | string): boolean {
     return String(str).indexOf('min') !== -1;
   }
 

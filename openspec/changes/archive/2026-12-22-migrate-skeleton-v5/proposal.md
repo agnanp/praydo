@@ -14,9 +14,11 @@ Praydo currently runs Skeleton UI v3 (`@skeletonlabs/skeleton@^3.1.5` and `@skel
 ## Capabilities
 
 ### New Capabilities
+
 - `ui-framework`: Defines Skeleton v5 component anatomy, theme token compatibility, and light/dark mode parity across all views.
 
 ### Modified Capabilities
+
 <!-- None -->
 
 ## Impact

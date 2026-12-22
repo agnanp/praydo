@@ -19,9 +19,26 @@ describe('PrayTime', () => {
 
     it('should correctly handle "auto"', () => {
       const pt = new PrayTime();
+      pt.timezone('Asia/Jakarta');
       pt.utcOffset('auto');
       // @ts-ignore
       expect(pt.settings.utcOffset).toBe('auto');
+      // @ts-ignore
+      expect(pt.settings.timezone).toBe('Asia/Jakarta');
+    });
+
+    it('preserves configured timezone when getTimes is called with default auto timezone', () => {
+      const date: [number, number, number] = [2026, 6, 15];
+      const withAuto = new PrayTime('NU')
+        .timezone('Asia/Jakarta')
+        .getTimes(date, [-6.2088, 106.8456]);
+      const explicit = new PrayTime('NU').getTimes(
+        date,
+        [-6.2088, 106.8456],
+        'Asia/Jakarta'
+      );
+
+      expect(withAuto).toEqual(explicit);
     });
   });
 
