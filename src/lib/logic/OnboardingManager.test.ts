@@ -48,12 +48,9 @@ describe('OnboardingManager', () => {
     expect(manager.isLastStep).toBe(true);
   });
 
-  it('should start as not complete', () => {
-    expect(manager.isComplete).toBe(false);
-  });
-
-  it('should set isComplete and onboarding store when complete() is called', () => {
+  it('should mark onboarding store completed when complete() is called', async () => {
+    const { onboardingState } = await import('$lib/store/onboarding');
     manager.complete();
-    expect(manager.isComplete).toBe(true);
+    expect(onboardingState.state.completed).toBe(true);
   });
 });

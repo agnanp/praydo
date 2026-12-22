@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { Compass } from '@lucide/svelte';
-
   let { bearing = 0, size = 48 } = $props();
 </script>
 

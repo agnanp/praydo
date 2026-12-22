@@ -17,10 +17,6 @@ function cleanup() {
   }
 }
 
-export function stopSound() {
-  cleanup();
-}
-
 export async function playSound(fileName: string) {
   // Stop any currently playing audio first
   cleanup();

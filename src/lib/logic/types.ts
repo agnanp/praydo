@@ -15,9 +15,3 @@ export interface PrayerTimes {
   isha: string;
   [key: string]: string; // Allow other keys like midnight, sunset if needed, but primary ones are typed
 }
-
-export interface PrayerDisplay {
-  name: PrayerName;
-  time: string;
-  enabled: boolean;
-}
