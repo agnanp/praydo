@@ -15,8 +15,15 @@
     },
     "notification:default",
     "svelte:default",
-    "core:app:allow-default-window-icon",
+    "allow-send-native-notification",
     "fs:default",
-    "fs:allow-resource-read-recursive"
+    {
+      "identifier": "fs:allow-read-file",
+      "allow": [
+        {
+          "path": "$RESOURCE/assets/*"
+        }
+      ]
+    }
   ]
 }
