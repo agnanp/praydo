@@ -35,17 +35,14 @@ pub fn run() {
                 .show_menu_on_left_click(true)
                 .on_menu_event(|app, event| match event.id.as_ref() {
                     "quit" => {
-                        dbg!("Quit menu item was clicked");
                         app.exit(0);
                     },
                     "hide" => {
-                        dbg!("Hide menu item was clicked");
                         if let Some(window) = app.get_webview_window("main") {
                             let _ = window.hide();
                         }
                     },
                     "open" => {
-                        dbg!("Open menu item was clicked");
                         if let Some(window) = app.get_webview_window("main") {
                             let _ = window.show();
                         }
@@ -67,7 +64,6 @@ pub fn run() {
         .plugin(tauri_plugin_svelte::init())
         .plugin(tauri_plugin_notification::init())
         .plugin(tauri_plugin_http::init())
-        .plugin(tauri_plugin_opener::init())
         .invoke_handler(tauri::generate_handler![send_native_notification])
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { api, .. } = event {
