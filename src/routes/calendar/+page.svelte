@@ -114,9 +114,11 @@
       <button
         type="button"
         class="btn-icon btn-icon-sm hover:preset-filled-primary-500"
+        title="Previous month"
+        aria-label="Previous month"
         onclick={prevMonth}
       >
-        <ChevronLeft size={18} />
+        <ChevronLeft size={18} aria-hidden="true" />
       </button>
       <span
         class="font-mono font-bold min-w-[140px] text-center text-surface-900 dark:text-surface-50"
@@ -127,9 +129,11 @@
       <button
         type="button"
         class="btn-icon btn-icon-sm hover:preset-filled-primary-500"
+        title="Next month"
+        aria-label="Next month"
         onclick={nextMonth}
       >
-        <ChevronRight size={18} />
+        <ChevronRight size={18} aria-hidden="true" />
       </button>
     </div>
   </div>

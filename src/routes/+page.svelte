@@ -100,7 +100,7 @@
           <div class="flex items-start justify-end">
             <span class="text-4xl font-light text-tertiary-50">
               {manager.currentTime.getHours().toString().padStart(2, '0')}<span
-                class="animate-pulse text-tertiary-50">:</span
+                class="motion-safe:animate-pulse text-tertiary-50">:</span
               >{manager.currentTime.getMinutes().toString().padStart(2, '0')}
             </span>
           </div>
@@ -159,7 +159,7 @@
           {@const PrayerIcon = getPrayerIcon(prayer.name)}
 
           <div
-            class="badge relative flex-1 min-w-[120px] h-full flex-col items-center justify-center gap-2 transition-all duration-300 {isNext
+            class="card relative flex-1 min-w-[120px] h-full flex flex-col items-center justify-center gap-2 transition-all duration-300 {isNext
               ? 'preset-filled-primary-500'
               : 'preset-tonal-surface text-primary-500'}"
           >
@@ -167,7 +167,7 @@
               <div class="absolute top-2 right-2">
                 <Circle
                   size={10}
-                  class="text-tertiary-500 fill-tertiary-500 animate-pulse"
+                  class="text-tertiary-500 fill-tertiary-500 motion-safe:animate-pulse"
                 />
               </div>
             {/if}

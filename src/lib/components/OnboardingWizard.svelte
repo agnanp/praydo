@@ -47,6 +47,8 @@
 </script>
 
 <div
+  role="dialog"
+  aria-modal="true"
   class="fixed inset-0 z-50 flex items-center justify-center bg-surface-900/90 backdrop-blur-sm"
   transition:fade
 >
@@ -165,9 +167,7 @@
             </label>
 
             <div class="grid grid-cols-2 gap-4 pl-8">
-              {#each ['Fajr', 'Dhuhr', 'Asr', 'Maghrib', 'Isha'] as name}
-                {@const key =
-                  name.toLowerCase() as keyof typeof selectedAlert.state.alert}
+              {#each ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha'] as const as key}
                 <label class="flex items-center space-x-2 cursor-pointer">
                   <input
                     type="checkbox"
@@ -179,7 +179,7 @@
                       }
                     }}
                   />
-                  <p>{t('prayers.' + name.toLowerCase())}</p>
+                  <p>{t('prayers.' + key)}</p>
                 </label>
               {/each}
             </div>
