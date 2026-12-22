@@ -1,20 +1,8 @@
 import { RuneStore } from '@tauri-store/svelte';
+import type { CalculationMethod } from '$lib/praytime';
 
 export interface CalculationSettings {
-  method:
-    | 'MWL'
-    | 'ISNA'
-    | 'Egypt'
-    | 'Makkah'
-    | 'Karachi'
-    | 'Tehran'
-    | 'Jafari'
-    | 'France'
-    | 'Russia'
-    | 'Singapore'
-    | 'NU'
-    | 'MU'
-    | 'custom';
+  method: CalculationMethod | 'custom';
   fajrAngle: number;
   dhuhrMinutes: number;
   asrMethod: 'Standard' | 'Hanafi';
@@ -61,6 +49,7 @@ export const calculationMethods = [
   { value: 'Jafari', label: 'Leva Research Institute, Qom' },
   { value: 'France', label: 'Muslims of France' },
   { value: 'Russia', label: 'Spiritual Administration of Muslims of Russia' },
+  { value: 'Malaysia', label: 'JAKIM, Malaysia' },
   { value: 'Singapore', label: 'Islamic Religious Council of Singapore ' },
   { value: 'NU', label: 'Lembaga Falakiyah NU, Indonesia' },
   { value: 'MU', label: 'Muhammadiyah, Indonesia' },

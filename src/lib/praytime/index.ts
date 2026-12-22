@@ -8,7 +8,7 @@
     method(method)          // set calculation method
     location(coordinates)   // set location
     timezone(timezone)      // set timezone
-    utcOffset(number)       // set UTC offset in minutes or hours
+    utcOffset(number)       // set UTC offset in minutes
     adjust(parameters)      // adjust calculation parameters
     tune(mins)              // tune times by given minutes
     format(format)          // options: 24h, 12h, 12H, x, X
@@ -25,7 +25,7 @@
 */
 
 //------------------------- Type Definitions ------------------------
-type CalculationMethod =
+export type CalculationMethod =
   | 'MWL'
   | 'ISNA'
   | 'Egypt'
@@ -35,14 +35,19 @@ type CalculationMethod =
   | 'Jafari'
   | 'France'
   | 'Russia'
+  | 'Malaysia'
   | 'Singapore'
   | 'NU'
   | 'MU';
-type HighLatitudeMethod = 'NightMiddle' | 'OneSeventh' | 'AngleBased' | 'None';
-type AsrMethod = 'Standard' | 'Hanafi' | number | string;
-type MidnightMethod = 'Standard' | 'Jafari';
-type RoundingMethod = 'nearest' | 'up' | 'down' | 'none';
-type TimeFormat =
+export type HighLatitudeMethod =
+  | 'NightMiddle'
+  | 'OneSeventh'
+  | 'AngleBased'
+  | 'None';
+export type AsrMethod = 'Standard' | 'Hanafi' | number | string;
+export type MidnightMethod = 'Standard' | 'Jafari';
+export type RoundingMethod = 'nearest' | 'up' | 'down' | 'none';
+export type TimeFormat =
   | '24h'
   | '12h'
   | '12H'
@@ -50,7 +55,7 @@ type TimeFormat =
   | 'X'
   | ((timestamp: number) => string);
 
-interface MethodParams {
+export interface MethodParams {
   fajr?: number;
   dhuhr?: string;
   asr?: AsrMethod;
@@ -60,7 +65,7 @@ interface MethodParams {
   highLats?: HighLatitudeMethod;
 }
 
-interface Settings {
+export interface Settings {
   dhuhr: string;
   asr: AsrMethod;
   highLats: HighLatitudeMethod;
@@ -77,7 +82,7 @@ interface Settings {
   midnight?: MidnightMethod;
 }
 
-interface Times {
+export interface Times {
   fajr: number;
   sunrise: number;
   dhuhr: number;
@@ -99,10 +104,8 @@ interface SunPosition {
 class PrayTime {
   private methods: Record<string, MethodParams>;
   private settings: Settings;
-  private labels: string[];
   private utcTime: number = 0;
   private adjusted: boolean = false;
-  private sunPositionCache: Record<string, SunPosition> = {}; // Cache for sun positions
 
   constructor(method?: CalculationMethod) {
     this.methods = {
@@ -115,6 +118,7 @@ class PrayTime {
       Jafari: { fajr: 16, maghrib: 4, midnight: 'Jafari' },
       France: { fajr: 12, isha: 12 },
       Russia: { fajr: 16, isha: 15 },
+      Malaysia: { fajr: 20, isha: 18 },
       Singapore: { fajr: 20, isha: 18 },
       NU: { fajr: 20, isha: 18 },
       MU: { fajr: 18, isha: 18 },
@@ -133,17 +137,6 @@ class PrayTime {
       location: [0, -new Date().getTimezoneOffset() / 4],
       iterations: 1,
     };
-
-    this.labels = [
-      'Fajr',
-      'Sunrise',
-      'Dhuhr',
-      'Asr',
-      'Sunset',
-      'Maghrib',
-      'Isha',
-      'Midnight',
-    ];
 
     this.method(method || 'MWL');
   }
@@ -260,16 +253,15 @@ class PrayTime {
   // get prayer times
   times(
     date: number | Date | [number, number, number] = 0
-  ): Record<string, string> {
+  ): Record<string, string | number> {
     if (typeof date === 'number')
       date = new Date(date < 1000 ? Date.now() + date * 864e5 : date);
     if (date instanceof Date)
       date = [date.getFullYear(), date.getMonth() + 1, date.getDate()];
     this.utcTime = Date.UTC(date[0], date[1] - 1, date[2]);
 
-    let times = this.computeTimes();
-    this.formatTimes(times);
-    return times as unknown as Record<string, string>;
+    const times = this.computeTimes();
+    return this.formatTimes(times);
   }
 
   /**
@@ -311,11 +303,16 @@ class PrayTime {
     timezone: string | number = 'auto',
     dst: number = 0,
     format: TimeFormat = '24h'
-  ): Record<string, string> {
+  ): Record<string, string | number> {
     if (!location) return this.times(date);
-    const offset =
-      timezone === 'auto' ? timezone : ((timezone as number) + dst) * 60;
-    this.location(location).utcOffset(offset).format(format);
+    this.location(location).format(format);
+    if (timezone === 'auto') {
+      this.utcOffset('auto');
+    } else if (typeof timezone === 'string') {
+      this.set({ timezone, utcOffset: 'auto' });
+    } else {
+      this.utcOffset((timezone + dst) * 60);
+    }
     return this.times(date);
   }
 
@@ -362,8 +359,14 @@ class PrayTime {
       dhuhr: this.midDay(times.dhuhr),
       asr: this.angleTime(this.asrAngle(params.asr, times.asr), times.asr),
       sunset: this.angleTime(horizon, times.sunset),
-      maghrib: this.angleTime(params.maghrib || 0, times.maghrib),
-      isha: this.angleTime(params.isha || 0, times.isha),
+      maghrib:
+        params.maghrib !== undefined && this.isMin(params.maghrib)
+          ? times.maghrib
+          : this.angleTime(params.maghrib || 0, times.maghrib),
+      isha:
+        params.isha !== undefined && this.isMin(params.isha)
+          ? times.isha
+          : this.angleTime(params.isha || 0, times.isha),
       midnight: this.midDay(times.midnight) + 12,
     };
   }
@@ -427,12 +430,6 @@ class PrayTime {
 
   // compute sun position
   private sunPosition(time: number): SunPosition {
-    const cacheKey = `${this.utcTime}-${time}`;
-    // Check if the sun position for this time is already cached
-    if (this.sunPositionCache[cacheKey]) {
-      return this.sunPositionCache[cacheKey];
-    }
-
     const lng = this.settings.location[1];
     const D =
       this.utcTime / 864e5 - 10957.5 + this.value(time) / 24 - lng / 360;
@@ -446,14 +443,10 @@ class PrayTime {
       24
     );
 
-    const sunPos = {
+    return {
       declination: this.arcsin(this.sin(e) * this.sin(L)),
       equation: q / 15 - RA,
     };
-
-    // Cache the result
-    this.sunPositionCache[cacheKey] = sunPos;
-    return sunPos;
   }
 
   // compute mid-day
@@ -504,13 +497,19 @@ class PrayTime {
         night,
         -1
       ),
-      isha: this.adjustTime(times.isha, times.sunset, params.isha || 0, night),
-      maghrib: this.adjustTime(
-        times.maghrib,
-        times.sunset,
-        params.maghrib || 0,
-        night
-      ),
+      isha:
+        params.isha !== undefined && this.isMin(params.isha)
+          ? times.isha
+          : this.adjustTime(times.isha, times.sunset, params.isha || 0, night),
+      maghrib:
+        params.maghrib !== undefined && this.isMin(params.maghrib)
+          ? times.maghrib
+          : this.adjustTime(
+              times.maghrib,
+              times.sunset,
+              params.maghrib || 0,
+              night
+            ),
     });
   }
 
@@ -540,20 +539,22 @@ class PrayTime {
   //---------------------- Formatting Functions ---------------------
 
   // format times
-  private formatTimes(times: Times): void {
-    for (let i in times) {
-      (times as any)[i] = this.formatTime(times[i]);
+  private formatTimes(times: Times): Record<string, string | number> {
+    const formatted: Record<string, string | number> = {};
+    for (const i in times) {
+      formatted[i] = this.formatTime(times[i]);
     }
+    return formatted;
   }
 
   // format time
-  private formatTime(timestamp: number): string {
+  private formatTime(timestamp: number): string | number {
     const format = this.settings.format;
     const InvalidTime = '-----';
     if (isNaN(timestamp)) return InvalidTime;
     if (typeof format === 'function') return format(timestamp);
     if (format.toLowerCase() === 'x')
-      return Math.floor(timestamp / (format === 'X' ? 1000 : 1)).toString();
+      return Math.floor(timestamp / (format === 'X' ? 1000 : 1));
     return this.timeToString(timestamp, format);
   }
 
@@ -600,7 +601,6 @@ class PrayTime {
 
   private arcsin = (d: number): number => this.rtd(Math.asin(d));
   private arccos = (d: number): number => this.rtd(Math.acos(d));
-  private arctan = (d: number): number => this.rtd(Math.atan(d));
 
   private arccot = (x: number): number => this.rtd(Math.atan(1 / x));
   private arctan2 = (y: number, x: number): number =>

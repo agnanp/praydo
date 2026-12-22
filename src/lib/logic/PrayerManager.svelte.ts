@@ -203,7 +203,7 @@ export class PrayerManager {
 
   // --- Helpers ---
 
-  private getEnabledPrayersList(times: Record<string, string>) {
+  private getEnabledPrayersList(times: Record<string, string | number>) {
     const prayerNames: PrayerName[] = [
       'Fajr',
       'Sunrise',
@@ -215,7 +215,7 @@ export class PrayerManager {
     return prayerNames
       .map((name) => ({
         name,
-        time: times[name.toLowerCase()],
+        time: String(times[name.toLowerCase()]),
         enabled:
           selectedTimes.state.daily[
             name.toLowerCase() as keyof typeof selectedTimes.state.daily
